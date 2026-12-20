@@ -1,15 +1,13 @@
 // server/configs/gemini.js
 import { GoogleGenAI } from "@google/genai";
 
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
 export default async function generateWithGemini(prompt) {
   if (!prompt || typeof prompt !== "string") {
     throw new Error("Prompt must be a non-empty string");
   }
 
- 
+  if (!process.env.GEMINI_API_KEY) throw new Error("AI drafting is not configured");
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash",
     contents: prompt,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { blogCategories } from "../assets/assets";
 import { motion } from "motion/react";
 import BlogCard from "./BlogCard";
@@ -7,31 +7,19 @@ import ShimmerUI from "./ShimmerUI_BlogCards";
 
 const BlogList = () => {
   const [menu, setMenu] = useState("All");
-  const [loading, setLoading] = useState(true);
+  const { blogs, input, loading, unavailable, fetchBlogs } = useAppContext();
+  const query = input.trim().toLowerCase();
+  const results = blogs.filter(blog =>
+    (menu === "All" || menu === blog.category) &&
+    [blog.title,blog.subTitle,blog.category].some(text => text?.toLowerCase().includes(query))
+  );
 
-  const { blogs, input } = useAppContext();
-
-  useEffect(() => {
-    // Simulate a 3-second delay
-    const timer = setTimeout(() => {
-      if (blogs) {
-        setLoading(false);
-      }
-    }, 1000);
-
-    // Cleanup timer on unmount
-    return () => clearTimeout(timer);
-  }, [blogs]);
-
-  const filteredBlogs = () => {
-    if (input === "") return blogs;
-    return blogs.filter(
-      (blog) =>
-        blog.title.toLowerCase().includes(input.toLowerCase()) ||
-        blog.category.toLowerCase().includes(input.toLowerCase())
-    );
-  };
-
+  if (unavailable) return (
+    <section className="text-center my-16" role="alert">
+      <p>The blog feed is unavailable.</p>
+      <button onClick={fetchBlogs} className="mt-3 text-primary underline cursor-pointer">Try again</button>
+    </section>
+  );
   if (loading) {
     return <ShimmerUI />;
   }
@@ -39,7 +27,7 @@ const BlogList = () => {
   return (
     <div>
       {/* Categories */}
-      <div className="flex justify-center gap-4 sm:gap-8 my-10 relative">
+      <div className="flex flex-wrap justify-center gap-4 sm:gap-8 my-10 relative">
         {blogCategories.map((item) => (
           <div key={item} className="relative">
             <button
@@ -63,9 +51,10 @@ const BlogList = () => {
 
       {/* Blog cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8 mb-24 mx-8 sm:mx-16 xl:mx-40">
-        {filteredBlogs()
-          .filter((blog) => (menu === "All" ? true : menu === blog.category))
-          .map((item) => (
+        {!results.length && <p className="col-span-full text-center text-gray-600" role="status">
+          {blogs.length ? "No posts match this search and category." : "No published posts yet."}
+        </p>}
+        {results.map((item) => (
             <BlogCard key={item._id} blog={item} />
           ))}
       </div>

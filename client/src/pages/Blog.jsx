@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import React, { useEffect, useState } from "react";
 import Navbar from "../component/NavBar";
 import { useParams } from "react-router-dom";
@@ -12,6 +13,7 @@ const Blog = () => {
   const { id } = useParams();
 
   const { axios } = useAppContext();
+  const [failed, setFailed] = useState(false);
   const [data, setData] = useState(null);
   const [comments, setComments] = useState([]);
   const [name, setName] = useState("");
@@ -20,16 +22,18 @@ const Blog = () => {
 
   const fetchBlog = async () => {
     try {
-      const { data } = await axios.get(`api/blog/${id}`);
-      data.success ? setData(data.blog) : toast.error(data.message);
-    } catch (error) {
-      toast.error(error.message);
+      setFailed(false);
+      const { data } = await axios.get(`/api/blog/${id}`);
+      if (!data.success || !data.blog) throw new Error();
+      setData(data.blog);
+    } catch {
+      setFailed(true);
     }
   };
 
   const fetchComments = async () => {
     try {
-      const { data } = await axios.post("api/blog/comments", { blogId: id });
+      const { data } = await axios.post("/api/blog/comments", { blogId: id });
       data.success ? setComments(data.comments) : toast.error(data.message);
     } catch (error) {
       toast.error(error.message);
@@ -73,8 +77,11 @@ const Blog = () => {
   useEffect(() => {
     fetchBlog();
     fetchComments();
-  }, []);
+  }, [id]);
 
+  if (failed) return <div className="text-center py-20" role="alert">
+    <p>Could not load this post.</p><button className="text-primary underline mt-3" onClick={fetchBlog}>Try again</button>
+    <a className="ml-5" href="/">All posts</a></div>;
   return data ? (
     <div className="relative min-h-screen bg-gray-50">
       <img
@@ -109,7 +116,7 @@ const Blog = () => {
             className="w-full h-64 object-cover rounded-xl shadow-lg"
           />
           <div className="rich-text max-w-3xl mx-auto mt-8 prose prose-lg text-gray-700">
-            <div dangerouslySetInnerHTML={{ __html: data.description }}></div>
+            <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.description, { USE_PROFILES: { html: true } }) }}></div>
           </div>
         </div>
 

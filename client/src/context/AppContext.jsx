@@ -3,10 +3,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
 
-axios.defaults.baseURL =
-  import.meta.env.VITE_BASE_URL || "http://localhost:5000";
+
+axios.defaults.baseURL = import.meta.env.VITE_BASE_URL?.trim() || "/";
+axios.defaults.timeout = 15000;
 
 const AppContext = createContext();
 
@@ -15,17 +15,22 @@ export const AppProvider = ({ children }) => {
 
   const [token, setToken] = useState(null);
   const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
   const [input, setInput] = useState("");
 
   //This will fetch all blogs from the API on the initial render and store in setBlogs
   const fetchBlogs = async () => {
+    setLoading(true);
+    setUnavailable(false);
     try {
       const { data } = await axios.get("/api/blog/all");
-      data.success
-        ? setBlogs(data.blogs)
-        : toast.error(data.error + "Failed to fetch blogs");
-    } catch (error) {
-      toast.error(error.message);
+      if (!data.success || !Array.isArray(data.blogs)) throw new Error("Invalid feed");
+      setBlogs(data.blogs);
+    } catch {
+      setUnavailable(true);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -47,6 +52,7 @@ export const AppProvider = ({ children }) => {
     setToken,
     blogs,
     setBlogs,
+    loading, unavailable, fetchBlogs,
     input,
     setInput,
   };

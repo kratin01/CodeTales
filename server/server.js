@@ -1,5 +1,3 @@
-// server.js (CORRECTED)
-
 import express from "express";
 import "dotenv/config";
 import cors from "cors";
@@ -15,9 +13,9 @@ app.use(express.json());
 
 // Middleware to connect to DB on each API request
 // This will use the cached connection from db.js
-app.use(async (req, res, next) => {
-  await connectDB();
-  next();
+app.use("/api", async (req, res, next) => {
+  try { await connectDB(); next(); }
+  catch { res.status(503).json({ success: false, message: "Database unavailable" }); }
 });
 
 
@@ -30,10 +28,9 @@ app.get("/", (req, res) => {
 });
 
 
-// This part for local development is fine and does not need to be changed.
-if (process.env.NODE_ENV !== "production") {
+if (!process.env.VERCEL) {
   const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
+  app.listen(PORT, process.env.HOST || "0.0.0.0", () => {
     console.log(`Server is running locally on port ${PORT}`);
   });
 }

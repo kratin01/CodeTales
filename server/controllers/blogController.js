@@ -1,5 +1,5 @@
 import fs from "fs";
-import imagekit from "../configs/imageKit.js";
+import getImageKit from "../configs/imageKit.js";
 import Blog from "../models/Blog.js";
 import Comment from "../models/Comment.js";
 import generateWithGemini from "../configs/gemini.js";
@@ -17,6 +17,7 @@ export const addBlog = async (req, res) => {
         .json({ success: false, message: "Please provide all fields" });
     }
 
+    const imagekit = getImageKit();
     const fileBuffer = fs.readFileSync(imageFile.path);
     const uploadResp = await imagekit.upload({
       file: fileBuffer,
@@ -70,7 +71,7 @@ export const getAllBlogs = async (req, res) => {
 export const getBlogById = async (req, res) => {
   try {
     const { blogId } = req.params;
-    const blog = await Blog.findById(blogId);
+    const blog = await Blog.findOne({ _id: blogId, isPublished: true });
     if (!blog) return res.json({ success: false, message: "Blog not found" });
     res.json({ success: true, message: "Blog fetched successfully", blog });
   } catch (error) {
