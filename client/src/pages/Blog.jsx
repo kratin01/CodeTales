@@ -1,223 +1,142 @@
 import DOMPurify from "dompurify";
-import React, { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowUpRight, Link2 } from "lucide-react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import Navbar from "../component/NavBar";
-import { useParams } from "react-router-dom";
-import { assets } from "../assets/assets";
-import moment from "moment";
 import Footer from "../component/Footer";
 import Loader from "../component/Loader";
+import Cover from "../component/Cover";
+import SaveButton from "../component/SaveButton";
+import Discussion from "../component/Discussion";
 import { useAppContext } from "../context/AppContext";
-import toast from "react-hot-toast";
+import { readingMinutes } from "../stories";
 
-const Blog = () => {
-  const { id } = useParams();
-
-  const { axios } = useAppContext();
-  const [failed, setFailed] = useState(false);
-  const [data, setData] = useState(null);
-  const [comments, setComments] = useState([]);
-  const [name, setName] = useState("");
-  const [content, setContent] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const fetchBlog = async () => {
-    try {
-      setFailed(false);
-      const { data } = await axios.get(`/api/blog/${id}`);
-      if (!data.success || !data.blog) throw new Error();
-      setData(data.blog);
-    } catch {
-      setFailed(true);
-    }
-  };
-
-  const fetchComments = async () => {
-    try {
-      const { data } = await axios.post("/api/blog/comments", { blogId: id });
-      data.success ? setComments(data.comments) : toast.error(data.message);
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
-
-  const addComment = async (e) => {
-    e.preventDefault();
-
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-
-    try {
-      const { data } = await axios.post(`/api/blog/add-comment`, {
-        blogId: id,
-        name,
-        content,
-      });
-
-      if (data.success) {
-        // wait 3 seconds before showing toast + clearing form
-        setTimeout(() => {
-          toast.success(
-            `Thank you ${name}, your comment has been added for review`
-          );
-          setName("");
-          setContent("");
-          fetchComments();
-          setIsSubmitting(false); // allow new submit after delay
-        }, 3000);
-      } else {
-        toast.error(data.message);
-        setIsSubmitting(false);
-      }
-    } catch (error) {
-      toast.error(error.message);
-      setIsSubmitting(false);
-    }
-  };
-
+function ReadingProgress() {
+  const bar = useRef(null);
   useEffect(() => {
-    fetchBlog();
-    fetchComments();
-  }, [id]);
+    const article = bar.current.closest("article");
+    function update() {
+      const distance = article.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+      const ratio = distance <= 0 ? 1 : Math.min(1, window.scrollY / distance);
+      bar.current.style.transform = `scaleX(${ratio})`;
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(article);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return <div className="fixed top-0 inset-x-0 origin-left h-1 bg-[#8762b3] z-20" ref={bar} aria-hidden="true" />;
+}
 
-  if (failed) return <div className="text-center py-20" role="alert">
-    <p>Could not load this post.</p><button className="text-primary underline mt-3" onClick={fetchBlog}>Try again</button>
-    <a className="ml-5" href="/">All posts</a></div>;
-  return data ? (
-    <div className="relative min-h-screen bg-gray-50">
-      <img
-        src={assets.gradientBackground}
-        alt=""
-        className="absolute top-0 left-0 w-full h-64 -z-10 opacity-30 object-cover"
-      />
-      <Navbar />
-      <div className="max-w-5xl mx-auto px-4 py-12">
-        <div className="text-center">
-          <p className="text-primary font-medium text-sm uppercase tracking-wide">
-            Published on {moment(data.createdAt).format("MMMM Do YYYY")}
-          </p>
-          <h1 className="text-3xl md:text-5xl font-bold text-gray-800 mt-2 mb-4 leading-tight">
-            {data.title}
-          </h1>
-          <h2 className="text-gray-600 text-lg mb-6 max-w-2xl mx-auto line-clamp-2">
-            {data.subTitle}
-          </h2>
-          <div className="flex justify-center items-center gap-2">
-            <p className="text-sm text-gray-500">By</p>
-            <p className="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
-              Kratin Aggarwal
-            </p>
-          </div>
-        </div>
+function Article({ blog, from }) {
+  const [showLink, setShowLink] = useState(false);
+  const url = window.location.origin + window.location.pathname;
+  const markup = useMemo(() => {
+    const fragment = DOMPurify.sanitize(blog.description, {
+      USE_PROFILES: { html: true }, RETURN_DOM_FRAGMENT: true,
+    });
+    // Some editor-generated posts repeat the post title as the first heading.
+    const first = fragment.firstElementChild;
+    if (first?.matches("h1,h2") && first.textContent.trim() === blog.title.trim()) first.remove();
+    const body = document.createElement("div");
+    body.append(fragment);
+    return { __html: body.innerHTML };
+  }, [blog]);
 
-        <div className="mt-10">
-          <img
-            src={data.image}
-            alt=""
-            className="w-full h-64 object-cover rounded-xl shadow-lg"
-          />
-          <div className="rich-text max-w-3xl mx-auto mt-8 prose prose-lg text-gray-700">
-            <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.description, { USE_PROFILES: { html: true } }) }}></div>
-          </div>
-        </div>
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied");
+    } catch {
+      setShowLink(true);
+    }
+  }
 
-        <div className="mt-16 max-w-3xl mx-auto">
-          <h3 className="text-xl font-semibold text-gray-800 mb-6">
-            Comments ({comments.length})
-          </h3>
-          <div className="space-y-6">
-            {comments.map((item, index) => (
-              <div
-                key={index}
-                className="bg-white p-6 rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
-              >
-                <div className="flex items-center gap-4 mb-4">
-                  <img src={assets.user_icon} alt="" className="w-8 h-8" />
-                  <div>
-                    <p className="font-medium text-gray-800">{item.name}</p>
-                    <p className="text-xs text-gray-500">
-                      {moment(item.createdAt).fromNow()}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-gray-600 ml-12">{item.content}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-16 max-w-2xl mx-auto">
-          <h3 className="text-xl font-semibold text-gray-800 mb-6">
-            Add Your Comment
-          </h3>
-          <form
-            onSubmit={addComment}
-            className="space-y-6 bg-white p-6 rounded-lg shadow-sm border border-gray-100"
-          >
-            <input
-              onChange={(e) => setName(e.target.value)}
-              value={name}
-              type="text"
-              placeholder="Your Name"
-              required
-              className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-            />
-            <textarea
-              onChange={(e) => setContent(e.target.value)}
-              value={content}
-              placeholder="Your Comment"
-              className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent h-32 resize-none"
-              required
-            ></textarea>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className={`w-full py-3 rounded-lg transition-colors duration-200 ${
-                isSubmitting
-                  ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-primary hover:bg-primary-dark text-white"
-              }`}
-            >
-              {isSubmitting ? "Submitting..." : "Submit Comment"}
-            </button>
-          </form>
-        </div>
-
-        <div className="mt-16 max-w-3xl mx-auto text-center">
-          <p className="text-xl font-semibold text-gray-800 mb-6">
-            Share this Article
-          </p>
-          <div className="flex justify-center gap-6">
-            <img
-              src={assets.twitter_icon_1}
-              width={40}
-              height={40}
-              alt="Twitter"
-              className="cursor-pointer hover:opacity-80 transition-opacity"
-            />
-            <img
-              src={assets.facebook_icon_1}
-              width={40}
-              height={40}
-              alt="Facebook"
-              className="cursor-pointer hover:opacity-80 transition-opacity"
-            />
-            <img
-              src={assets.whatsapp_icon_1}
-              width={40}
-              height={40}
-              alt="WhatsApp"
-              className="cursor-pointer hover:opacity-80 transition-opacity"
-            />
-          </div>
+  return (
+    <article>
+      <title>{blog.title + " · CodeTales"}</title>
+      <ReadingProgress />
+      <div className="flex items-center justify-between flex-wrap mb-7 gap-3 text-sm">
+        <Link to={from} className="action"><ArrowLeft size={17} /> Back to posts</Link>
+        <div className="flex gap-4 items-center">
+          <SaveButton blog={blog} />
+          <button className="action" onClick={copyLink}><Link2 size={17} /> Copy link</button>
         </div>
       </div>
-      <Footer />
-    </div>
-  ) : (
-    <div>
-      <Loader />
+      {showLink && <label className="block mb-4">Copy this link to share
+        <input className="field" readOnly value={url} onFocus={event => event.target.select()} />
+      </label>}
+      <span className="topic" data-topic={blog.category}>{blog.category}</span>
+      <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.12] tracking-tight mt-4">{blog.title}</h1>
+      {blog.subTitle && <p className="text-lg sm:text-xl text-muted mt-4">{blog.subTitle}</p>}
+      <div className="flex gap-x-3 gap-y-1 flex-wrap items-center mt-5 mb-8 text-sm text-muted">
+        <span className="font-medium text-primary">Kratin Aggarwal</span>
+        <time dateTime={blog.createdAt}>{new Date(blog.createdAt).toLocaleDateString("en-US", { dateStyle: "long" })}</time>
+        <span>{readingMinutes(blog.description)} min read</span>
+      </div>
+      <div className="rounded-2xl overflow-hidden"><Cover src={blog.image} /></div>
+      <div className="rich-text mt-9" dangerouslySetInnerHTML={markup} />
+    </article>
+  );
+}
+
+function Post({ id }) {
+  const { axios, blogs } = useAppContext();
+  const { state } = useLocation();
+  const from = state?.from || "/";
+  const [failed, setFailed] = useState(false);
+  const [blog, setBlog] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const controller = new AbortController();
+    axios.get(`/api/blog/${id}`, { signal: controller.signal }).then(({ data }) => {
+      if (!data.success || !data.blog) throw new Error();
+      setBlog(data.blog);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [id, attempt, axios]);
+
+  if (failed) return (
+    <div className="empty" role="alert">
+      <p>Couldn’t load this post. It may no longer be available.</p>
+      <button className="pill" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Try again</button>
+      <Link className="action" to={from}>Back to posts</Link>
     </div>
   );
-};
+  if (!blog) return <Loader />;
 
-export default Blog;
+  const others = blogs.filter(item => item._id !== id);
+  const next = others.find(item => item.category === blog.category) || others[0];
+  return (
+    <main className="mx-auto w-[90%] max-w-[720px] mt-5 sm:mt-10 wrap-anywhere">
+      <Article blog={blog} from={from} />
+      {next && (
+        <Link to={`/blog/${next._id}`} state={{ from }}
+          className="flex gap-4 items-center justify-between p-6 rounded-2xl bg-mist my-10 hover:bg-purple-100">
+          <div>
+            <p className="text-sm text-muted mb-1">Read next</p>
+            <h2 className="text-lg font-medium text-primary">{next.title}</h2>
+          </div>
+          <ArrowUpRight className="shrink-0" />
+        </Link>
+      )}
+      <Discussion id={id} />
+    </main>
+  );
+}
+
+export default function Blog() {
+  const { id } = useParams();
+  return <><Navbar /><Post key={id} id={id} /><Footer /></>;
+}

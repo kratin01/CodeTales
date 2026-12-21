@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none" stroke="#40324e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="star" d="M0-13Q1-1 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-13Z"/>
+    <path id="leaf" d="M0 0C-22-6-24-27-17-46Q9-27 0 0Z"/>
+  </defs>
+  <path fill="#e1d7f8" stroke="none" d="M73 217C44 152 107 55 190 46S277 5 365 52C452 99 439 240 354 252S102 282 73 217"/>
+  <ellipse cx="241" cy="251" rx="210" ry="12" fill="#d0bee7" stroke="none"/>
+  <!-- The little browser window -->
+  <g transform="rotate(-10 159 95)">
+    <rect x="100" y="53" width="148" height="103" rx="11" fill="#9571cb"/>
+    <rect x="94" y="47" width="148" height="103" rx="11" fill="#fffaf2"/>
+    <path d="M94 70V58Q94 47 105 47H231Q242 47 242 58V70Z" fill="#bc9fee"/>
+    <path d="M105 58h.2m10 0h.2m10 0h.2" stroke-width="5"/>
+    <path d="m144 91-18 13 18 13m44-26 18 13-18 13m-15-34-14 41" stroke-width="5"/>
+  </g>
+  <!-- A leafy stem behind the mug -->
+  <path d="M367 190Q368 117 410 77M375 139L355 99M387 113L422 102M369 162L408 137"/>
+  <g fill="#8972ac">
+    <use href="#leaf" transform="translate(406 84) rotate(57)"/>
+    <use href="#leaf" transform="translate(359 107) rotate(-16)"/>
+    <use href="#leaf" transform="translate(415 104) rotate(109)"/>
+    <use href="#leaf" transform="translate(397 144) rotate(87)"/>
+    <use href="#leaf" transform="translate(378 132) rotate(16) scale(.8)"/>
+  </g>
+  <!-- Coffee and saucer -->
+  <path d="M303 103c-24-24 18-27-3-54m24 49c-16-18 16-23 3-43" stroke-width="3.5" stroke="#9981bd"/>
+  <ellipse cx="329" cy="202" rx="90" ry="15" fill="#fff8ec"/>
+  <path d="M363 133C424 113 408 195 350 183l2-13c42 6 48-38 11-24Z" fill="#ffae76"/>
+  <path d="M261 124Q261 206 315 203Q367 204 369 124Z" fill="#ffb682"/>
+  <ellipse cx="315" cy="123" rx="54" ry="13" fill="#fff4df"/>
+  <ellipse cx="315" cy="125" rx="44" ry="8" fill="#583748" stroke="none"/>
+  <path d="M342 184q11-11 13-32" stroke="#fff4df" stroke-width="5"/>
+  <!-- Hardback, page edges and ribbon -->
+  <path d="M34 215L95 150L197 161L295 150L362 226L358 237L218 249Q197 267 174 249L36 227Z" fill="#7153a0"/>
+  <path d="M45 207L98 146Q155 128 197 166Q255 136 301 154L347 223L342 230L210 242Q198 253 182 241L48 220Z" fill="#f5ddbc"/>
+  <path d="M47 207Q148 199 197 235Q263 201 347 223L288 145Q247 132 197 163Q157 124 101 140Z" fill="#fff4da"/>
+  <path d="M197 235Q160 188 62 197L112 128Q165 119 197 163Q228 120 277 134L332 211Q252 182 197 235Z" fill="#fffaf0"/>
+  <path d="M197 163v72m-132-21 70 6m113 9 82-3" stroke-width="2"/>
+  <path d="M119 148q36-4 57 17m-66-6q42-5 66 18m-72-6q34-4 54 8m61-12q23-20 53-15m-53 27q28-23 63-14m-48 15q27-12 56-3" stroke="#b9a6ba" stroke-width="3.5"/>
+  <path d="M257 191L285 208L296 261L281 252L270 266L263 211L245 198Z" fill="#ff885f"/>
+  <g fill="#ffc86c">
+    <use href="#star" x="58" y="102"/>
+    <use href="#star" x="449" y="164"/>
+    <use href="#star" x="262" y="30"/>
+  </g>
+  <path d="M51 165l-15-7m8-9-6-8m384 77 11-6m-4 17 17-2M120 34l-7-13m21 8 1-12"/>
+</svg>

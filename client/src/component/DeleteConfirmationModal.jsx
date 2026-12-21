@@ -1,36 +1,22 @@
+import { useEffect, useRef } from "react";
 
-
-const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, blogTitle }) => {
-  if (!isOpen) return null;
+export default function DeleteConfirmationModal({ onClose, onConfirm, title, subject }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm"
-    >
-      <div className="bg-white/90 rounded-lg p-6 max-w-md w-full shadow-lg">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">
-          Delete Blog Post
-        </h2>
-        <p className="text-gray-600 mb-6">
-          Are you sure you want to delete "{blogTitle}"? This action cannot be undone.
-        </p>
-        <div className="flex justify-end gap-4">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition"
-          >
-            Delete
-          </button>
-        </div>
+    <dialog ref={dialog} onCancel={onClose} aria-labelledby="confirm-title"
+      className="m-auto w-[90%] max-w-md rounded-2xl p-6 backdrop:bg-black/40">
+      <h2 id="confirm-title" className="text-xl font-semibold">Delete {subject}?</h2>
+      <p className="my-5 wrap-anywhere">“{title}” will be permanently deleted.</p>
+      <div className="flex justify-end gap-5">
+        <button className="action" onClick={onClose}>Cancel</button>
+        <button className="bg-red-700 text-white rounded-full px-5" onClick={onConfirm}>Delete</button>
       </div>
-    </div>
+    </dialog>
   );
-};
-
-export default DeleteConfirmationModal;
+}

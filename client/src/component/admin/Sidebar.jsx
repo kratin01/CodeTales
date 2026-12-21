@@ -1,31 +1,22 @@
-//client\src\component\admin\Sidebar.jsx
+import { Files, LayoutDashboard, MessageSquare, SquarePen } from "lucide-react";
+import { NavLink } from "react-router-dom";
 
+const links = [
+  ["/admin", "Dashboard", <LayoutDashboard size={19} />],
+  ["/admin/addBlog", "New post", <SquarePen size={19} />],
+  ["/admin/listBlog", "Posts", <Files size={19} />],
+  ["/admin/comments", "Comments", <MessageSquare size={19} />],
+];
 
-import React from 'react'
-import { NavLink } from 'react-router'
-import { assets } from '../../assets/assets'
-
-const Sidebar = () => {
+export default function Sidebar() {
   return (
-      <div className='flex flex-col border-r border-gray-200 min-h-full pt-6'>
-          <NavLink end={true} to='/admin' className={({isActive})=> `flex items-center gap-3 py-3.5 px-3 md:px-9 md:min-w-64 cursor-pointer ${isActive && 'bg-primary/10 border-r-4 border-primary'}`}>
-              <img src={assets.home_icon} alt="" className='min-w-4 w-5' />
-              <p className='hidden md:inline-block'>Dashboard</p>
-          </NavLink>
-          <NavLink to='/admin/addBlog' className={({isActive})=> `flex items-center gap-3 py-3.5 px-3 md:px-9 md:min-w-64 cursor-pointer ${isActive && 'bg-primary/10 border-r-4 border-primary'}`}>
-              <img src={assets.add_icon2} alt="" className='min-w-4 w-5' />
-              <p className='hidden md:inline-block'>Add blogs</p>
-          </NavLink>
-          <NavLink to='/admin/listBlog' className={({isActive})=> `flex items-center gap-3 py-3.5 px-3 md:px-9 md:min-w-64 cursor-pointer ${isActive && 'bg-primary/10 border-r-4 border-primary'}`}>
-              <img src={assets.list_icon} alt="" className='min-w-4 w-5' />
-              <p className='hidden md:inline-block'>Blog Lists</p>
-          </NavLink>
-          <NavLink to='/admin/comments' className={({isActive})=> `flex items-center gap-3 py-3.5 px-3 md:px-9 md:min-w-64 cursor-pointer ${isActive && 'bg-primary/10 border-r-4 border-primary'}`}>
-              <img src={assets.comment_icon} alt="" className='min-w-4 w-5' />
-              <p className='hidden md:inline-block'>Comments</p>
-          </NavLink>
-    </div>
-  )
+    <nav aria-label="Admin" className="flex md:flex-col justify-between md:justify-start p-2 md:p-4 md:w-52 lg:w-60 gap-1">
+      {links.map(([to, label, icon]) => (
+        <NavLink key={to} end to={to}
+          className="flex flex-col md:flex-row items-center gap-1 md:gap-3 px-1 md:px-4 py-3 rounded-xl text-xs md:text-base font-medium text-muted hover:bg-mist aria-[current=page]:bg-mist aria-[current=page]:text-primary">
+          {icon}{label}
+        </NavLink>
+      ))}
+    </nav>
+  );
 }
-
-export default Sidebar

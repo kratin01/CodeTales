@@ -1,93 +1,49 @@
-// client/src/component/admin/Login.jsx
-
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAppContext } from "../../context/AppContext";
 import toast from "react-hot-toast";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 
-const Login = () => {
+export default function Login() {
   const { axios, setToken } = useAppContext();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [pending, setPending] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (pending) return;
+    const fields = new FormData(event.currentTarget);
+    setPending(true);
     try {
-      const { data } = await axios.post("/api/admin/login", {
-        email,
-        password,
-      });
-      if (data.success) {
-        setToken(data.token);
-        localStorage.setItem("token", data.token);
-        axios.defaults.headers.common["Authorization"] = data.token;
-        toast.success("Login successful!");
-      } else {
-        toast.error(data.message);
-      }
+      const { data } = await axios.post("/api/admin/login", Object.fromEntries(fields));
+      if (data.success && data.token) setToken(data.token);
+      else toast.error(data.message || "Login failed");
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      toast.error(error.response?.data?.message || "Can’t sign in right now. Please try again.");
+    } finally {
+      setPending(false);
     }
-  };
+  }
 
   return (
-    <div className="flex items-center justify-center h-screen">
-      <div className="w-full max-w-sm p-6 max-md:m-6 border border-primary/30 shadow-xl shadow-primary/15 rounded-lg">
-        <div className="flex flex-col items-center justify-center">
-          <div className="w-full py-6 text-center">
-            <h1 className="text-3xl font-bold">
-              <span className="text-primary">Admin</span> Login
-            </h1>
-            <p className="font-light">
-              Enter your credentials to access the admin panel
-            </p>
-          </div>
-          <form
-            onSubmit={handleSubmit}
-            className="mt-6 w-full sm:max-w-md text-gray-600"
-          >
-            <div className="flex flex-col mb-6">
-              <label> Email </label>
-              <input
-                onChange={(e) => setEmail(e.target.value)}
-                value={email}
-                type="email"
-                required
-                placeholder="your email id"
-                className="border-b-2 border-gray-300 p-2 outline-none"
-              />
-            </div>
-            <div className="flex flex-col mb-6 relative">
-              <label> Password </label>
-              <input
-                onChange={(e) => setPassword(e.target.value)}
-                value={password}
-                type={showPassword ? "text" : "password"}
-                required
-                placeholder="your password"
-                className="border-b-2 border-gray-300 p-2 outline-none pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary transition-colors"
-              >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
-            </div>
-            <button
-              type="submit"
-              className="w-full py-3 font-medium bg-primary text-white rounded cursor-pointer hover:bg-primary/90 transition-all"
-            >
-              Login
+    <main className="grid place-items-center min-h-dvh bg-mist p-4">
+      <div className="w-full max-w-md p-7 sm:p-10 bg-white rounded-3xl border border-line">
+        <Link to="/" className="brand"><img src="/logo2.png" width="34" alt="" />CodeTales</Link>
+        <h1 className="text-2xl font-semibold mt-7">Admin login</h1>
+        <form onSubmit={handleSubmit} className="grid gap-5 mt-6 mb-4">
+          <label>Email<input className="field" name="email" autoComplete="username" type="email" required /></label>
+          <div className="relative">
+            <label>Password<input className="field !pr-12" name="password" autoComplete="current-password"
+              type={showPassword ? "text" : "password"} required /></label>
+            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword(!showPassword)} className="absolute right-0 bottom-0 p-3.5 text-muted">
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
-          </form>
-        </div>
+          </div>
+          <button type="submit" disabled={pending} className="pill">{pending ? "Signing in…" : "Log in"}</button>
+        </form>
+        <Link className="action text-sm" to="/"><ArrowLeft size={16} /> Back to posts</Link>
       </div>
-    </div>
+    </main>
   );
-};
-
-export default Login;
+}

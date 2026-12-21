@@ -1,65 +1,64 @@
-import React, { useState } from "react";
-import { blogCategories } from "../assets/assets";
-import { motion } from "motion/react";
+import { ArrowDownWideNarrow, Bookmark, ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
 import BlogCard from "./BlogCard";
-import { useAppContext } from "../context/AppContext";
 import ShimmerUI from "./ShimmerUI_BlogCards";
+import { useAppContext } from "../context/AppContext";
+import { blogCategories, selectStories } from "../stories";
 
-const BlogList = () => {
-  const [menu, setMenu] = useState("All");
-  const { blogs, input, loading, unavailable, fetchBlogs } = useAppContext();
-  const query = input.trim().toLowerCase();
-  const results = blogs.filter(blog =>
-    (menu === "All" || menu === blog.category) &&
-    [blog.title,blog.subTitle,blog.category].some(text => text?.toLowerCase().includes(query))
-  );
-
-  if (unavailable) return (
-    <section className="text-center my-16" role="alert">
-      <p>The blog feed is unavailable.</p>
-      <button onClick={fetchBlogs} className="mt-3 text-primary underline cursor-pointer">Try again</button>
-    </section>
-  );
-  if (loading) {
-    return <ShimmerUI />;
-  }
+export default function BlogList({ params, update, savedOnly }) {
+  const { blogs, loading, unavailable, fetchBlogs, saved } = useAppContext();
+  const category = params.get("topic") || "";
+  const query = params.get("q") || "";
+  const order = params.get("sort") || "";
+  const posts = selectStories(blogs, { query, category, order, savedIds: savedOnly ? saved : null });
+  const emptyList = savedOnly && !blogs.some(blog => saved.includes(blog._id));
 
   return (
-    <div>
-      {/* Categories */}
-      <div className="flex flex-wrap justify-center gap-4 sm:gap-8 my-10 relative">
-        {blogCategories.map((item) => (
-          <div key={item} className="relative">
-            <button
-              onClick={() => setMenu(item)}
-              className={`cursor-pointer text-gray-500 ${
-                menu === item && "text-white px-4 pt-0.5"
-              }`}
-            >
-              {item}
-              {menu === item && (
-                <motion.div
-                  layoutId="underline"
-                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                  className="absolute left-0 right-0 top-0 h-7 -z-1 bg-primary rounded-full"
-                ></motion.div>
-              )}
-            </button>
+    <section id="stories" aria-label="Posts" tabIndex={-1}>
+      <div className="filters">
+        <div className="flex flex-wrap gap-1 sm:gap-2" role="group" aria-label="Topic">
+          {["All", ...blogCategories].map(topic => {
+            const value = topic === "All" ? "" : topic;
+            return <button key={topic} aria-pressed={category === value}
+              onClick={() => update("topic", value)}>{value || "All posts"}</button>;
+          })}
+        </div>
+        {!loading && !unavailable && <span className="text-sm text-muted min-[721px]:hidden">{posts.length} {posts.length === 1 ? "post" : "posts"}</span>}
+        <label className="sort">
+          <ArrowDownWideNarrow size={17} />
+          <select value={order} aria-label="Sort posts" onChange={event => update("sort", event.target.value)}>
+            <option value="">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="quick">Quick reads first</option>
+          </select>
+          <ChevronDown size={15} />
+        </label>
+      </div>
+      {loading ? <ShimmerUI /> : unavailable ? (
+        <div className="empty" role="alert">
+          <p>Posts couldn’t load.</p>
+          <button className="pill" onClick={fetchBlogs}>Try again</button>
+        </div>
+      ) : posts.length ? (
+        <>
+          <p className="sr-only" role="status">{posts.length} matching posts</p>
+          <div className="story-grid">
+            {posts.map(blog => <BlogCard key={blog._id} blog={blog} />)}
           </div>
-        ))}
-      </div>
-
-      {/* Blog cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8 mb-24 mx-8 sm:mx-16 xl:mx-40">
-        {!results.length && <p className="col-span-full text-center text-gray-600" role="status">
-          {blogs.length ? "No posts match this search and category." : "No published posts yet."}
-        </p>}
-        {results.map((item) => (
-            <BlogCard key={item._id} blog={item} />
-          ))}
-      </div>
-    </div>
+        </>
+      ) : (
+        <div className="empty" role="status">
+          {emptyList ? <>
+            <Bookmark size={26} />
+            <h2>No saved posts yet</h2>
+            <p>Tap the bookmark on a post to read it later.</p>
+            <Link to="/" className="pill">Explore posts</Link>
+          </> : blogs.length ? <>
+            <h2>No matching posts</h2>
+            <Link to={savedOnly ? "/?saved=1" : "/"} className="pill">Clear filters</Link>
+          </> : <h2>No published posts yet</h2>}
+        </div>
+      )}
+    </section>
   );
-};
-
-export default BlogList;
+}

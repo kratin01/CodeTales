@@ -1,23 +1,27 @@
-import React, { useEffect, useRef, useState } from "react";
-import { assets, blogCategories } from "../../assets/assets";
+import { useEffect, useRef, useState } from "react";
 import Quill from "quill";
 import "quill/dist/quill.snow.css";
 import { useAppContext } from "../../context/AppContext";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { blogCategories, readingMinutes } from "../../stories";
 
 const AddBlog = () => {
-  const { axios, setBlogs, navigate } = useAppContext();
+  const { axios, fetchBlogs, navigate } = useAppContext();
   const [isAdding, setIsAdding] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const editorRef = useRef(null);
   const quillRef = useRef(null);
 
-  const [image, setImage] = useState(null);
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    if (preview) return () => URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  const [minutes, setMinutes] = useState(0);
   const [title, setTitle] = useState("");
   const [subTitle, setSubTitle] = useState("");
-  const [category, setCategory] = useState(blogCategories?.[0] || "Startup");
+  const [category, setCategory] = useState("");
   const [isPublished, setIsPublished] = useState(false);
 
   // ---- Quill init ----
@@ -36,6 +40,11 @@ const AddBlog = () => {
           ],
         },
       });
+      const editor = quillRef.current;
+      editor.root.setAttribute("aria-label", "Post content");
+      editor.on("text-change", () => {
+        setMinutes(editor.getText().trim() ? readingMinutes(editor.root.innerHTML) : 0);
+      });
     }
   }, []);
 
@@ -46,6 +55,9 @@ const AddBlog = () => {
       return;
     }
 
+    if (minutes && !window.confirm("Replace the current post content with an AI draft?")) return;
+    const editor = quillRef.current;
+    editor.disable();
     try {
       setLoading(true);
 
@@ -71,6 +83,7 @@ const AddBlog = () => {
     } catch (err) {
       toast.error(err?.message || "Error generating content");
     } finally {
+      editor.enable();
       setLoading(false);
     }
   };
@@ -78,8 +91,9 @@ const AddBlog = () => {
   const onSubmitHandler = async (e) => {
     e.preventDefault();
 
-    if (!quillRef.current) {
-      toast.error("Editor not ready");
+    if (isAdding || loading) return;
+    if (!title.trim() || !quillRef.current?.getText().trim()) {
+      toast.error("Add a title and post content first.");
       return;
     }
 
@@ -89,8 +103,8 @@ const AddBlog = () => {
       const description = quillRef.current.root.innerHTML;
 
       const blog = {
-        title,
-        subTitle,
+        title: title.trim(),
+        subTitle: subTitle.trim(),
         description,
         category,
         isPublished,
@@ -98,30 +112,15 @@ const AddBlog = () => {
 
       const formData = new FormData();
       formData.append("blog", JSON.stringify(blog));
-      if (image) formData.append("image", image);
+      formData.append("image", e.currentTarget.elements.image.files[0]);
 
       const { data } = await axios.post("/api/blog/add", formData);
 
       if (data.success) {
         toast.success(data.message || "Blog created");
 
-        // Update blogs state with the new blog
-        if (data.blog) {
-          setBlogs((prevBlogs) => [...prevBlogs, data.blog]);
-        } else {
-          toast.error("Blog data not returned from server");
-        }
-
-        // Reset form
-        setImage(null);
-        setTitle("");
-        setSubTitle("");
-        quillRef.current.setText("");
-        setCategory(blogCategories?.[0] || "Startup");
-        setIsPublished(false);
-
-        // Navigate to homepage
-        navigate("/");
+        if (isPublished) fetchBlogs();
+        navigate(isPublished ? "/" : "/admin/listBlog?status=drafts");
       } else {
         toast.error(data.message || "Failed to add blog");
       }
@@ -133,105 +132,55 @@ const AddBlog = () => {
   };
 
   return (
-    <form
-      onSubmit={onSubmitHandler}
-      className="flex-1 bg-blue-50/50 text-gray-600 h-full overflow-scroll"
-    >
-      <div className="bg-white w-full max-w-3xl p-4 md:p-10 sm:m-10 shadow rounded">
-        <p>Upload thumbnail</p>
-        <label htmlFor="image">
-          <img
-            src={!image ? assets.upload_area : URL.createObjectURL(image)}
-            alt=""
-            className="mt-2 h-16 rounded cursor-pointer object-cover"
-          />
-          <input
-            onChange={(e) => setImage(e.target.files?.[0] || null)}
-            type="file"
-            id="image"
-            hidden
-            required
-          />
+    <form onSubmit={onSubmitHandler} className="max-w-3xl mx-auto">
+      <h1 className="text-2xl font-semibold mb-5">New post</h1>
+      <fieldset className="bg-white rounded-2xl p-5 sm:p-8 grid gap-5 border border-line" disabled={isAdding}>
+        <label>Title
+          <input className="field" required onChange={e => setTitle(e.target.value)} value={title} />
         </label>
-
-        <p className="mt-4">Blog title</p>
-        <input
-          type="text"
-          placeholder="Type here"
-          required
-          className="w-full max-w-lg mt-2 p-2 border border-gray-300 outline-none rounded"
-          onChange={(e) => setTitle(e.target.value)}
-          value={title}
-        />
-
-        <p className="mt-4">Subtitle</p>
-        <input
-          type="text"
-          placeholder="Type here"
-          required
-          className="w-full max-w-lg mt-2 p-2 border border-gray-300 outline-none rounded"
-          onChange={(e) => setSubTitle(e.target.value)}
-          value={subTitle}
-        />
-        <p className="mt-4">Blog Description</p>
-        <div className="max-w-lg h-74 pb-16 sm:pb-10 pt-2 relative">
-          <div ref={editorRef}></div>
-          {loading && (
-            <div className="absolute right-0 top-0 bottom-0 left-0 flex items-center justify-center bg-gray-200/10 mt-2">
-              <div className="w-full h-full p-4 flex flex-col-reverse space-y-reverse space-y-2">
-                {[...Array(8)].map((_, index) => (
-                  <div
-                    key={index}
-                    className="h-4 bg-gray-300 animate-pulse rounded"
-                  ></div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <button
-            disabled={loading}
-            type="button"
-            onClick={generateContent}
-            className="absolute bottom-1 right-2 ml-2 text-xs text-white bg-black/70 px-4 py-1.5 rounded hover:underline cursor-pointer"
-          >
-            Generate with AI
+        <label>Subtitle (optional)
+          <input className="field" onChange={e => setSubTitle(e.target.value)} value={subTitle} />
+        </label>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label>Cover image
+            <input className="field text-sm file:text-primary file:font-semibold file:mr-2"
+              type="file" name="image" accept="image/*" required
+              onChange={event => {
+                const file = event.target.files[0];
+                setPreview(file ? URL.createObjectURL(file) : "");
+              }} />
+          </label>
+          <label>Category
+            <select className="field" required value={category} onChange={e => setCategory(e.target.value)}>
+              <option value="">Choose category</option>
+              {blogCategories.map(item => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          {preview && <img src={preview} alt="Cover preview" className="max-h-40 rounded-lg" />}
+        </div>
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span>Post content</span>
+            <button disabled={loading} type="button" onClick={generateContent}
+              className="text-sm font-medium rounded-full bg-mist text-primary py-2 px-4">
+              {loading ? "Generating…" : "Generate with AI"}
+            </button>
+          </div>
+          <div className="[&_.ql-editor]:min-h-60 [&_.ql-editor]:text-base">
+            <div ref={editorRef} />
+          </div>
+          <p className="text-sm text-muted mt-2">{minutes} min read</p>
+        </div>
+        <div className="flex items-center flex-wrap gap-3 justify-between">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="size-4 accent-primary" checked={isPublished}
+              onChange={e => setIsPublished(e.target.checked)} /> Publish now
+          </label>
+          <button disabled={loading || isAdding} className="pill" type="submit">
+            {isAdding ? "Saving…" : isPublished ? "Publish post" : "Save draft"}
           </button>
         </div>
-
-        <p className="mt-4">Blog category</p>
-        <select
-          onChange={(e) => setCategory(e.target.value)}
-          value={category}
-          name="category"
-          className="mt-2 px-3 py-2 border text-gray-600 border-gray-300 rounded outline-none"
-        >
-          <option value="">Select category</option>
-          {blogCategories.map((item, index) => (
-            <option key={index} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-
-        <div className="flex gap-2 mt-4 items-center">
-          <p>Publish Now</p>
-          <input
-            type="checkbox"
-            checked={isPublished}
-            className="scale-125 cursor-pointer"
-            onChange={(e) => setIsPublished(e.target.checked)}
-          />
-        </div>
-
-        <button
-          disabled={isAdding}
-          type="submit"
-          className="mt-8 w-40 h-10 bg-primary text-white rounded cursor-pointer text-sm"
-        >
-          {isAdding ? "Adding..." : "Add Blog"}
-        </button>
-      </div>
+      </fieldset>
     </form>
   );
 };

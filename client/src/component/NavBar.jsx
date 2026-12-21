@@ -1,35 +1,27 @@
-// client/src/component/NavBar.jsx
-import { assets } from "../assets/assets";
+import { ArrowUpRight, Bookmark } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 
-const Navbar = () => {
-  const { navigate, token } = useAppContext();
+export default function Navbar() {
+  const { token } = useAppContext();
+  const [params] = useSearchParams();
+  const saved = params.has("saved");
 
   return (
-    <div className="flex justify-between items-center py-5 mx-8 sm:mx-20 xl:mx-32">
-      {/* Logo + Name */}
-      <div
-        onClick={() => navigate("/")}
-        className="flex items-center gap-3 cursor-pointer"
-      >
-        <img
-          src={assets.logo2}
-          alt="logo"
-          className="w-12 sm:w-12 object-contain"
-        />
-        <span className="text-xl sm:text-3xl font-semibold text-primary">CodeTales</span>
+    <nav className="wrap flex items-center justify-between py-5 sm:py-6" aria-label="Main">
+      <Link to="/" className="brand">
+        <img src="/logo2.png" alt="" width="38" height="38" />
+        CodeTales
+      </Link>
+      <div className="flex items-center gap-3 sm:gap-7 text-sm sm:text-base">
+        <Link to={saved ? "/" : "/?saved=1"} className="action">
+          <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+          {saved ? "All posts" : "Saved"}
+        </Link>
+        <Link to="/admin" className="pill">
+          {token ? "Dashboard" : "Login"} <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
       </div>
-
-      {/* Button */}
-      <button
-        onClick={() => navigate("/admin")}
-        className="flex items-center gap-2 rounded-full text-sm sm:text-base cursor-pointer bg-primary text-white px-8 py-2.5"
-      >
-        {token ? "Dashboard" : "Login"}
-        <img src={assets.arrow} alt="arrow" className="w-3" />
-      </button>
-    </div>
+    </nav>
   );
-};
-
-export default Navbar;
+}

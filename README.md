@@ -7,32 +7,6 @@
 
 > 🚀 A modern, AI-powered blogging platform built with React, Node.js, and Express. Create, manage, and share your stories with an intuitive admin panel and seamless user experience.
 
-## 📸 Screenshots
-
-<table>
-  <tr>
-    <td align="center">
-      <b>Homepage</b>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="https://raw.githubusercontent.com/kratin01/CodeTales/main/client/public/Main_Page.png" alt="Homepage" width="100%">
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <br>
-      <b>Dashboard</b>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="https://raw.githubusercontent.com/kratin01/CodeTales/main/client/public/Dashboard_page.png" alt="Dashboard" height="300">
-    </td>
-  </tr>
-</table>
-
 ## ✨ Features
 
 ###  Core Features
@@ -49,18 +23,18 @@
 
 -  **Secure Authentication** - JWT-based admin login
 -  **Dashboard Analytics** - Blog statistics and insights
--  **Content Management** - Create, edit, delete blogs
--  **Blog List Management** - Publish/unpublish functionality
+-  **Content Management** - Create, publish and delete posts
+-  **Blog List Management** - Find posts by title or filter by draft and publication status
 -  **Comment Moderation** - Approve or delete comments
 -  **Image Upload** - ImageKit integration for optimized images
 
 ###  User Experience
 
--  **Homepage** - Featured blogs and categories
--  **Blog Reading** - Clean, distraction-free reading experience
--  **Social Sharing** - Share blogs on social platforms
--  **Newsletter Signup** - Stay updated with latest posts
--  **Fast Loading** - Optimized performance
+- **Discover posts** by topic, search term and estimated reading time. The address bar keeps your filters when you return from a story.
+- **Save for later** using the bookmark button on a card or article. Only post IDs are kept in this browser. Clearing site storage removes the list.
+- **Read comfortably** with a progress bar, an estimated reading time and a suggestion for the next article.
+- **Share** using Copy link. If clipboard access is unavailable, select the displayed URL.
+- **Join the discussion** by submitting a comment for approval.
 
 ## 🛠️ Tech Stack
 
@@ -70,9 +44,7 @@
 -  **Tailwind CSS** - Utility-first CSS framework
 -  **React Router** - Client-side routing
 -  **Quill.js** - Rich text editor
--  **Framer Motion** - Smooth animations
 -  **React Hot Toast** - Beautiful notifications
--  **Moment.js** - Date manipulation
 
 ### Backend
 
@@ -93,7 +65,7 @@
 
 ### Prerequisites
 
--  Node.js (v16 or higher)
+-  Node.js 22.12+
 -  MongoDB database
 -  Environment variables setup
 
@@ -139,7 +111,7 @@ IMAGEKIT_URL_ENDPOINT=your_imagekit_url_endpoint
 **Client (.env)**
 
 ```env
-VITE_BASE_URL=http://localhost:5000
+VITE_BASE_URL=http://localhost:3000
 ```
 
 ### Running the Application
@@ -159,6 +131,16 @@ VITE_BASE_URL=http://localhost:5000
    ```
 
 3. **Open your browser** and navigate to `http://localhost:5173`
+
+### Frontend checks
+
+Run these commands from the client directory after installing packages.
+
+```bash
+node --test
+npm run lint
+npm run build
+```
 
 ## 📁 Project Structure
 

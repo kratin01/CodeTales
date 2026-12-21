@@ -1,61 +1,36 @@
-import { useEffect, useState } from 'react'
-import BlogTableItem from '../../component/admin/BlogTableItem';
-import { useAppContext } from '../../context/AppContext';
-import toast from 'react-hot-toast';
-import ShimmerUI from '../../component/admin/ShimmerUI/ShimmerUI_ListBlog';
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import useAdminData from "../../component/admin/useAdminData";
+import AdminError from "../../component/admin/AdminError";
+import PostTable from "../../component/admin/PostTable";
+import ShimmerUI from "../../component/admin/ShimmerUI/ShimmerUI_ListBlog";
 
-const ListBlog = () => {
-  const [blogs, setBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const { axios } = useAppContext();
-
-  const fetchBlogs = async () => {
-    setLoading(true);
-    try {
-      const { data } = await axios.get('/api/admin/blogs');
-      if (data.success) {
-        setBlogs(data.blogs);
-      } else {
-        toast.error(data.message);
-      }
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    fetchBlogs();
-  }, [])
-
-  if (loading) {
-    return <ShimmerUI />;
-  }
+export default function ListBlog() {
+  const { data, loading, refresh } = useAdminData("blogs", "blogs");
+  const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState("");
+  const status = params.get("status") || "";
+  if (loading) return <ShimmerUI />;
+  if (!data) return <AdminError retry={refresh} />;
+  const posts = data.filter(post =>
+    (!status || post.isPublished === (status === "published")) &&
+    post.title.toLowerCase().includes(query.trim().toLowerCase())
+  );
 
   return (
-    <div className='flex-1 pt-5 px-5 sm:pt-12 sm:pl-16 bg-blue-50/50'>
-      <h1>All blogs</h1>
-      <div className='relative h-4/5 mt-4 max-w-4xl overflow-x-auto shadow rounded-lg scrollbar-hide bg-white'>
-        <table className='w-full text-sm text-gray-500'>
-          <thead className='text-xs text-gray-600 text-left uppercase'>
-            <tr>
-              <th scope='col' className='px-2 py-4 xl:px-6 w-12 text-center'>#</th>
-              <th scope='col' className='px-2 py-4'>Blog Title</th>
-              <th scope='col' className='px-2 py-4 max-sm:hidden'>Date</th>
-              <th scope='col' className='px-2 py-4 max-sm:hidden'>Status</th>
-              <th scope='col' className='px-2 py-4'>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {blogs.map((blog, index) => {
-              return <BlogTableItem key={blog._id} blog={blog} fetchBlogs={fetchBlogs} index={index + 1} />
-            })}
-          </tbody>
-        </table>
+    <>
+      <h1 className="text-2xl font-semibold">Posts</h1>
+      <div className="mt-5 flex gap-2">
+        <input className="field min-w-0 max-w-sm" type="search" value={query} aria-label="Search by title"
+          placeholder="Search by title" onChange={event => setQuery(event.target.value)} />
+        <select className="field max-w-32" value={status} aria-label="Post status"
+          onChange={event => setParams(event.target.value ? { status: event.target.value } : {})}>
+          <option value="">All posts</option>
+          <option value="published">Published</option>
+          <option value="drafts">Drafts</option>
+        </select>
       </div>
-    </div>
-  )
+      <PostTable posts={posts} refresh={refresh} />
+    </>
+  );
 }
-
-export default ListBlog;

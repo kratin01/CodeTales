@@ -1,96 +1,29 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import useAdminData from "../../component/admin/useAdminData";
+import AdminError from "../../component/admin/AdminError";
 import CommentTableItem from "../../component/admin/CommentTableItem";
-import { useAppContext } from "../../context/AppContext";
-import toast from "react-hot-toast";
 import ShimmerUI from "../../component/admin/ShimmerUI/ShimmerUI_Comments";
 
-const Comments = () => {
-  const [comments, setComments] = useState([]);
-  const [filter, setFilter] = useState("Not Approved");
-  const [loading, setLoading] = useState(true);
-
-  const { axios } = useAppContext();
-
-  const fetchComments = async () => {
-    setLoading(true);
-    try {
-      const { data } = await axios.get("/api/admin/comments");
-      data.success ? setComments(data.comments) : toast.error(data.message);
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchComments();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  if (loading) {
-    return <ShimmerUI />;
-  }
-
+export default function Comments() {
+  const [approved, setApproved] = useState(false);
+  const { data, loading, refresh } = useAdminData("comments", "comments");
+  if (loading) return <ShimmerUI />;
+  if (!data) return <AdminError retry={refresh} />;
+  const comments = data.filter(comment => comment.isApproved === approved);
   return (
-    <div className="flex-1 pt-5 px-5 sm:pt-12 sm:pl-16 bg-blue-50/50">
-      <div className="flex items-center justify-between max-w-3xl">
-        <h1>Comments</h1>
-        <div className="flex gap-4">
-          <button
-            onClick={() => setFilter("Approved")}
-            className={`shadow-custom-sm border rounded-full px-4 py-1 cursor-pointer text-xs ${
-              filter === "Approved" ? "text-blue-700" : "text-primary"
-            }`}
-          >
-            Approved
-          </button>
-
-          <button
-            onClick={() => setFilter("Not Approved")}
-            className={`shadow-custom-sm border rounded-full px-4 py-1 cursor-pointer text-xs ${
-              filter === "Not Approved" ? "text-blue-700" : "text-primary"
-            }`}
-          >
-            Not Approved
-          </button>
+    <>
+      <h1 className="text-2xl font-semibold">Comments</h1>
+      <div className="filters">
+        <div className="flex gap-2">
+          <button aria-pressed={!approved} onClick={() => setApproved(false)}>Pending</button>
+          <button aria-pressed={approved} onClick={() => setApproved(true)}>Approved</button>
         </div>
       </div>
-
-      <div className="relative h-4/5 mt-4 max-w-3xl overflow-x-auto shadow rounded-lg scrollbar-hide bg-white">
-        <table className="w-full text-sm text-gray-500">
-          <thead className="text-xs text-gray-700 text-left uppercase">
-            <tr>
-              <th scope="col" className="px-6 py-3">
-                Blog Title & Comment
-              </th>
-              <th scope="col" className="px-6 py-3 max-sm:hidden">
-                Date
-              </th>
-              <th scope="col" className="px-6 py-3">
-                Action
-              </th>
-            </tr>
-          </thead>{" "}
-          <tbody>
-            {comments
-              .filter((comment) => {
-                if (filter === "Approved") return comment.isApproved === true;
-                return comment.isApproved === false;
-              })
-              .map((comment, index) => (
-                <CommentTableItem
-                  key={comment._id}
-                  comment={comment}
-                  index={index + 1}
-                  fetchComments={fetchComments}
-                />
-              ))}
-          </tbody>
-        </table>
+      <div className="bg-white rounded-2xl border border-line">
+        {comments.length ? comments.map(comment =>
+          <CommentTableItem key={comment._id} comment={comment} fetchComments={refresh} />
+        ) : <p className="text-muted p-6 text-center">No {approved ? "approved" : "pending"} comments.</p>}
       </div>
-    </div>
+    </>
   );
-};
-
-export default Comments;
+}
