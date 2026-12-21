@@ -5,7 +5,6 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "vercel-build": "node content/set-publication-dates.js",
     "server": "nodemon server.js",
     "start": "node server.js"
   },
