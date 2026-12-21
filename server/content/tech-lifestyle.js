@@ -2,6 +2,7 @@
 export default [
   {
     _id: "6b28b843b23504cd529778f9",
+    publishedAt: "2026-12-14T10:00:00.000Z",
     title: "Why You Have Full Wi-Fi Bars but No Internet",
     category: "Technology",
     image: "/covers/wifi.svg",
@@ -24,6 +25,7 @@ export default [
   },
   {
     _id: "6b28b843b23504cd529778f8",
+    publishedAt: "2026-09-18T10:00:00.000Z",
     title: "How to Get a Plan Out of the Group Chat",
     category: "Lifestyle",
     image: "/covers/chai.svg",
@@ -44,6 +46,7 @@ export default [
   },
   {
     _id: "6b28b843b23504cd529778f7",
+    publishedAt: "2026-06-06T10:00:00.000Z",
     title: "What Is an API? You Just Used One",
     category: "Technology",
     image: "/covers/api.svg",
@@ -75,6 +78,7 @@ export default [
   },
   {
     _id: "6b28b843b23504cd529778f6",
+    publishedAt: "2026-03-15T10:00:00.000Z",
     title: "How to Pick Up a Hobby You Dropped",
     category: "Lifestyle",
     image: "/covers/sketchbook.svg",
@@ -97,6 +101,7 @@ export default [
   },
   {
     _id: "6b28b843b23504cd529778f5",
+    publishedAt: "2025-12-27T10:00:00.000Z",
     title: "Why Photos Look Blurry After You Send Them",
     category: "Technology",
     image: "/covers/photo.svg",
@@ -121,6 +126,7 @@ export default [
   },
   {
     _id: "6b28b843b23504cd529778f4",
+    publishedAt: "2025-10-12T10:00:00.000Z",
     title: "A 15-Minute Sunday Reset for Busy Weeks",
     category: "Lifestyle",
     image: "/covers/sunday.svg",

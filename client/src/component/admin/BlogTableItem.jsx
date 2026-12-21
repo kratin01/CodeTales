@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import DeleteConfirmationModal from "../DeleteConfirmationModal";
 
 export default function BlogTableItem({ blog, fetchBlogs }) {
-  const { title, createdAt, isPublished } = blog;
+  const { title, publishedAt = blog.createdAt, isPublished } = blog;
   const { axios, fetchBlogs: refreshPublicFeed } = useAppContext();
   const [confirm, setConfirm] = useState(false);
   const [pending, setPending] = useState(false);
@@ -30,7 +30,7 @@ export default function BlogTableItem({ blog, fetchBlogs }) {
   return (
     <tr className="border-t border-line">
       <td className="p-4 font-medium wrap-anywhere">{title}</td>
-      <td className="p-4 max-sm:hidden text-muted">{new Date(createdAt).toLocaleDateString()}</td>
+      <td className="p-4 max-sm:hidden text-muted">{new Date(publishedAt).toLocaleDateString()}</td>
       <td className="p-4 max-sm:hidden">
         <span className={isPublished ? "text-green-700" : "text-amber-800"}>
           {isPublished ? "Published" : "Draft"}

@@ -36,6 +36,7 @@ function ReadingProgress() {
 }
 
 function Article({ blog, from }) {
+  const publishedAt = blog.publishedAt ?? blog.createdAt;
   const [showLink, setShowLink] = useState(false);
   const url = window.location.origin + window.location.pathname;
   const markup = useMemo(() => {
@@ -78,7 +79,7 @@ function Article({ blog, from }) {
       {blog.subTitle && <p className="text-lg sm:text-xl text-muted mt-4">{blog.subTitle}</p>}
       <div className="flex gap-x-3 gap-y-1 flex-wrap items-center mt-5 mb-8 text-sm text-muted">
         <span className="font-medium text-primary">Kratin Aggarwal</span>
-        <time dateTime={blog.createdAt}>{new Date(blog.createdAt).toLocaleDateString("en-US", { dateStyle: "long" })}</time>
+        <time dateTime={publishedAt}>{new Date(publishedAt).toLocaleDateString("en-US", { dateStyle: "long" })}</time>
         <span>{readingMinutes(blog.description)} min read</span>
       </div>
       <div className="rounded-2xl overflow-hidden"><Cover src={blog.image} /></div>

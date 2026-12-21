@@ -5,7 +5,7 @@ import SaveButton from "./SaveButton";
 import Cover from "./Cover";
 
 export default function BlogCard({ blog }) {
-  const { title, category, image, _id, createdAt } = blog;
+  const { title, category, image, _id, publishedAt = blog.createdAt } = blog;
   const { search } = useLocation();
   return (
     <article className="story">
@@ -20,8 +20,8 @@ export default function BlogCard({ blog }) {
           </span>
         </div>
         <h2>{title}</h2>
-        <time className="text-sm text-muted" dateTime={createdAt}>
-          {new Date(createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+        <time className="text-sm text-muted" dateTime={publishedAt}>
+          {new Date(publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
         </time>
       </Link>
       <SaveButton blog={blog} compact />
