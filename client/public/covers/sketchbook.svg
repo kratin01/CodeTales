@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" fill="none" stroke="#322746" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<title>A sketchbook with a pencil drawing of a cup</title>
+<defs>
+<path id="star" d="M0 -17Q2 -3 15 0Q2 3 0 17Q-2 3 -15 0Q-2 -3 0 -17Z"/>
+<pattern width="12" height="12" id="dots" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#322746" stroke="none"/></pattern>
+</defs>
+<g stroke="none">
+<rect x="0" y="0" width="640" height="360" rx="0" fill="#ccf1e7"/>
+<path fill="#94d7c9" d="M0 230Q80 214 142 123T334 55Q410 95 500 43T640 34V360H0Z"/>
+<circle cx="4" cy="5" r="126" fill="url(#dots)" opacity=".19"/>
+<circle cx="624" cy="350" r="122" fill="url(#dots)" opacity=".19"/>
+<ellipse cx="325" cy="309" rx="217" ry="14" fill="#322746" opacity=".15"/>
+</g>
+<g fill="#fff9e9" stroke-width="3.5">
+<use href="#star" x="86" y="134"/><use href="#star" x="549" y="240"/>
+<use href="#star" x="485" y="50" fill="#ffd265"/>
+<path d="M106 226l-20 6m24 9-11 13M530 124l14-14m-7 29 21-5"/>
+</g>
+
+<g transform="rotate(-9 305 179)">
+<rect x="178" y="46" width="269" height="256" rx="17" fill="#322746"/>
+<rect x="172" y="35" width="267" height="256" rx="16" fill="#ffd265"/>
+<rect x="183" y="35" width="244" height="246" rx="12" fill="#fff9e9"/>
+<path d="M196 57h-36q-12 0-12 9t12 9h10" fill="none"/><path d="M196 86h-36q-12 0-12 9t12 9h10" fill="none"/><path d="M196 115h-36q-12 0-12 9t12 9h10" fill="none"/><path d="M196 144h-36q-12 0-12 9t12 9h10" fill="none"/><path d="M196 173h-36q-12 0-12 9t12 9h10" fill="none"/><path d="M196 202h-36q-12 0-12 9t12 9h10" fill="none"/><path d="M196 231h-36q-12 0-12 9t12 9h10" fill="none"/><path d="M196 260h-36q-12 0-12 9t12 9h10" fill="none"/>
+<g transform="translate(301 138) scale(.83)" stroke-width="4">
+<path d="M56 6C117 -22 109 79 46 66M60 17C102 -5 93 60 52 53" fill="none"/>
+<path d="M-65 0L-58 72Q-53 103 0 104Q53 103 58 72L65 0" fill="none"/>
+<ellipse rx="65" ry="17"/>
+<path d="M-57 35l-5 28" fill="none"/><path d="M-49 35l-5 28" fill="none"/><path d="M-41 35l-5 28" fill="none"/><path d="M-33 35l-5 28" fill="none"/><path d="M-25 35l-5 28" fill="none"/><path d="M-17 35l-5 28" fill="none"/><path d="M-9 35l-5 28" fill="none"/>
+<path d="M-80 100h37m-13 8h127m-64 9h53M-22 -35q-12-13 0-29m28 30q-11-10 0-18" fill="none"/>
+</g>
+<path d="M219 66h82M219 81h48" fill="none"/>
+</g>
+<g transform="translate(489 89) rotate(23)">
+<rect x="-18" y="0" width="36" height="187" rx="8" fill="#ff8f83"/><rect x="-18" y="29" width="36" height="156" rx="1" fill="#ffd265"/><path d="M-18 185L0 226 18 185Z" fill="#fff9e9"/>
+<path d="M-6 212L0 226 6 212Z" fill="#322746"/><path d="M-18 44h36M0 49v134" fill="none"/></g>
+</svg>

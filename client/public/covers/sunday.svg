@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" fill="none" stroke="#322746" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<title>A weekly planner with a small alarm clock</title>
+<defs>
+<path id="star" d="M0 -17Q2 -3 15 0Q2 3 0 17Q-2 3 -15 0Q-2 -3 0 -17Z"/>
+<pattern width="12" height="12" id="dots" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#322746" stroke="none"/></pattern>
+</defs>
+<g stroke="none">
+<rect x="0" y="0" width="640" height="360" rx="0" fill="#ffe4eb"/>
+<path fill="#f5bcce" d="M0 230Q80 214 142 123T334 55Q410 95 500 43T640 34V360H0Z"/>
+<circle cx="4" cy="5" r="126" fill="url(#dots)" opacity=".19"/>
+<circle cx="624" cy="350" r="122" fill="url(#dots)" opacity=".19"/>
+<ellipse cx="325" cy="309" rx="217" ry="14" fill="#322746" opacity=".15"/>
+</g>
+<g fill="#fff9e9" stroke-width="3.5">
+<use href="#star" x="86" y="134"/><use href="#star" x="549" y="240"/>
+<use href="#star" x="485" y="50" fill="#ffd265"/>
+<path d="M106 226l-20 6m24 9-11 13M530 124l14-14m-7 29 21-5"/>
+</g>
+
+<g transform="rotate(8 322 181)">
+<rect x="217" y="55" width="266" height="238" rx="15" fill="#322746"/><rect x="207" y="46" width="266" height="238" rx="15" fill="#fff9e9"/>
+<path d="M207 111V61Q207 46 222 46H458Q473 46 473 61V111Z" fill="#ff8f83"/>
+<rect x="237" y="29" width="13" height="39" rx="6" fill="#fff9e9"/><rect x="281" y="29" width="13" height="39" rx="6" fill="#fff9e9"/><rect x="325" y="29" width="13" height="39" rx="6" fill="#fff9e9"/><rect x="369" y="29" width="13" height="39" rx="6" fill="#fff9e9"/><rect x="413" y="29" width="13" height="39" rx="6" fill="#fff9e9"/>
+<rect x="249" y="132" width="26" height="26" rx="6" fill="#61c9b2"/><path d="M302 144h125" fill="none"/><rect x="249" y="180" width="26" height="26" rx="6" fill="#61c9b2"/><path d="M302 192h90" fill="none"/><rect x="249" y="228" width="26" height="26" rx="6" fill="#fff9e9"/><path d="M302 240h125" fill="none"/>
+<path d="M254 142l8 9 21-26m-29 65 8 9 21-26" fill="none"/>
+</g>
+<g transform="rotate(-12 200 222)">
+<path d="M151 271l-23 32M249 271l23 32M200 140v-22m-14 0h28" fill="none"/>
+<path d="M121 178Q90 147 117 124Q145 99 169 136ZM231 136Q255 99 283 124Q310 147 279 178Z" fill="#ffd265"/>
+<circle cx="200" cy="219" r="83" fill="#ffd265"/><circle cx="200" cy="219" r="66" fill="#fff9e9"/>
+<path d="M200 163v6m0 100v6m-56-56h6m100 0h6M200 181v38h33" fill="none"/><circle cx="200" cy="219" r="7" fill="#ff8f83"/>
+</g>
+</svg>

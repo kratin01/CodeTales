@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" fill="none" stroke="#322746" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<title>Two cups of chai and a group chat</title>
+<defs>
+<path id="star" d="M0 -17Q2 -3 15 0Q2 3 0 17Q-2 3 -15 0Q-2 -3 0 -17Z"/>
+<pattern width="12" height="12" id="dots" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#322746" stroke="none"/></pattern>
+</defs>
+<g stroke="none">
+<rect x="0" y="0" width="640" height="360" rx="0" fill="#ffebcd"/>
+<path fill="#ffccaa" d="M0 230Q80 214 142 123T334 55Q410 95 500 43T640 34V360H0Z"/>
+<circle cx="4" cy="5" r="126" fill="url(#dots)" opacity=".19"/>
+<circle cx="624" cy="350" r="122" fill="url(#dots)" opacity=".19"/>
+<ellipse cx="325" cy="309" rx="217" ry="14" fill="#322746" opacity=".15"/>
+</g>
+<g fill="#fff9e9" stroke-width="3.5">
+<use href="#star" x="86" y="134"/><use href="#star" x="549" y="240"/>
+<use href="#star" x="485" y="50" fill="#ffd265"/>
+<path d="M106 226l-20 6m24 9-11 13M530 124l14-14m-7 29 21-5"/>
+</g>
+
+<g transform="rotate(-8 310 94)">
+<path d="M265 43h100q28 0 28 28v32q0 26-28 26h-58l-36 25 3-25h-9q-25 0-25-26V71q0-28 25-28Z" fill="#fff9e9"/>
+<circle cx="280" cy="87" r="7" fill="#322746"/><circle cx="316" cy="87" r="7" fill="#322746"/><circle cx="352" cy="87" r="7" fill="#322746"/>
+</g>
+<ellipse cx="219" cy="288" rx="102" ry="18" fill="#fff9e9"/>
+<ellipse cx="417" cy="284" rx="102" ry="18" fill="#fff9e9"/>
+<g transform="translate(640) scale(-1 1)"><g transform="translate(407 184) rotate(8)">
+<path d="M48 6C112 -28 107 76 45 69L45 51C81 50 83 9 49 26Z" fill="#fff9e9"/>
+<path d="M-65 0L-58 72Q-53 103 0 104Q53 103 58 72L65 0Z" fill="#61c9b2"/>
+<ellipse rx="65" ry="17" fill="#fff9e9"/>
+<ellipse cy="4" rx="51" ry="10" fill="#ab603d" stroke-width="3"/>
+<path d="M-7 46Q-24 29-32 45Q-40 61-6 78Q21 52 12 42Q3 32-7 46Z" fill="#fff9e9"/>
+<path d="M-21 -34q-13-14 0-27t0-27M9 -31q-12-12 0-24t0-24" fill="none"/>
+</g></g>
+<g transform="translate(400 179) rotate(7)">
+<path d="M48 6C112 -28 107 76 45 69L45 51C81 50 83 9 49 26Z" fill="#fff9e9"/>
+<path d="M-65 0L-58 72Q-53 103 0 104Q53 103 58 72L65 0Z" fill="#ff8f83"/>
+<ellipse rx="65" ry="17" fill="#fff9e9"/>
+<ellipse cy="4" rx="51" ry="10" fill="#ab603d" stroke-width="3"/>
+<path d="M-7 46Q-24 29-32 45Q-40 61-6 78Q21 52 12 42Q3 32-7 46Z" fill="#fff9e9"/>
+<path d="M-21 -34q-13-14 0-27t0-27M9 -31q-12-12 0-24t0-24" fill="none"/>
+</g>
+</svg>

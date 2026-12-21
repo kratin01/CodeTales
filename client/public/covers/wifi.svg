@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" fill="none" stroke="#322746" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<title>A Wi-Fi router with a disconnected internet signal</title>
+<defs>
+<path id="star" d="M0 -17Q2 -3 15 0Q2 3 0 17Q-2 3 -15 0Q-2 -3 0 -17Z"/>
+<pattern width="12" height="12" id="dots" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#322746" stroke="none"/></pattern>
+</defs>
+<g stroke="none">
+<rect x="0" y="0" width="640" height="360" rx="0" fill="#d9e9ff"/>
+<path fill="#b6d2ff" d="M0 230Q80 214 142 123T334 55Q410 95 500 43T640 34V360H0Z"/>
+<circle cx="4" cy="5" r="126" fill="url(#dots)" opacity=".19"/>
+<circle cx="624" cy="350" r="122" fill="url(#dots)" opacity=".19"/>
+<ellipse cx="325" cy="309" rx="217" ry="14" fill="#322746" opacity=".15"/>
+</g>
+<g fill="#fff9e9" stroke-width="3.5">
+<use href="#star" x="86" y="134"/><use href="#star" x="549" y="240"/>
+<use href="#star" x="485" y="50" fill="#ffd265"/>
+<path d="M106 226l-20 6m24 9-11 13M530 124l14-14m-7 29 21-5"/>
+</g>
+
+<g transform="translate(0 3)">
+<path d="M200 91Q314 -5 428 91L409 114Q314 34 219 114Z" fill="#322746"/>
+<path d="M239 137Q314 74 389 137L370 160Q314 113 258 160Z" fill="#322746"/>
+<circle cx="314" cy="177" r="15" fill="#322746"/>
+<path d="M173 216L147 92q-2-17 14-17 10 0 13 12l30 129M428 216l28-123q5-18 19-13 11 4 8 17l-24 121" fill="#fff9e9"/>
+<rect x="164" y="237" width="304" height="62" rx="14" fill="#322746"/>
+<rect x="144" y="229" width="344" height="57" rx="18" fill="#bda1fb"/>
+<path d="M145 241L178 198Q183 193 195 193H437Q447 193 454 201L487 241Z" fill="#fff9e9"/>
+<circle cx="184" cy="263" r="6" fill="#61c9b2"/><circle cx="214" cy="263" r="6" fill="#61c9b2"/><circle cx="244" cy="263" r="6" fill="#61c9b2"/>
+<path d="M382 258h65M382 269h65" fill="none"/>
+<circle cx="458" cy="194" r="46" fill="#ff8f83"/>
+<path d="M458 169v28m0 18v1" stroke-width="10"/>
+</g>
+</svg>
